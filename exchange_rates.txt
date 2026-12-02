@@ -1,0 +1,5 @@
+# Exchange rates for the quote extractor: EUR per 1 unit of the currency.
+# Update when needed (e.g. from the monthly company rate). Lines starting with # are ignored.
+JPY=0.0061
+USD=0.92
+CHF=1.06

@@ -1,0 +1,185 @@
+{
+ "type": "object",
+ "properties": {
+  "item_no": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "supplier_desc": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "supplier_part_no": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "manufacturer": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "manufacturer_part_no": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "quantity": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "unit": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "moq": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "price": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "currency": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "lead_time": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "min_stock": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "type": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "sap_no": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "created_by": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "date": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "date_text": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "supplier": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "country": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "machine_manufacturer": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "mnt_engineer": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "desc_en": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "desc_de": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "supplier_no": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "material_group": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "class": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "use_for": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "system": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "tool_version": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

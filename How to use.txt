@@ -1,0 +1,151 @@
+SAP SPARE PART CREATOR - HOW TO USE
+===================================
+
+ONCE PER PC
+  1. Double-click  "1 - Install (run once).bat"
+     (needs Python - if it says Python is missing, install it from Software Center)
+  2. A desktop icon "SAP Spare Part Creator" is created.
+
+EVERY TIME
+  1. Fill in the parts in SP_input_template.xlsx (sheet "Parts"), one row per part.
+     - Red headers must be filled. Set "Create (Y/N)" to Y.
+     - CLASS (column F): pick it from the dropdown. Column G shows what the class
+       means - check it fits the part. Red "NOT IN CLASS LIST" = wrong class.
+     - Descriptions max. 40 characters - they cannot be changed after saving!
+     - GERMAN TEXT: you may leave "Description DE" empty. The tool suggests one
+       (yellow cell). Check it, then edit it or remove the yellow colour -
+       or select the rows in the window and click "Accept German text".
+       Yellow rows are never created in SAP until the German text is confirmed.
+     - Check first that the part does not already exist in another plant.
+     - USE FOR (column "Use for (lines)"): what the part is used for - goes to the classification
+       "Use for (de)" and "Use for (en)".
+         * one or more line abbreviations, separated by ;   e.g.  DSM   or   DSM; ECP; FET
+         * or a group name, e.g. "Manual Basket Loader" = DSM, ELP, ENY
+         * or ONE name for several lines: HIRATA, HIRATA MAG, TECHSENSE, TCM, MIRLE
+         * or N/A if nothing fits (typed on purpose, only alone - "N/A; DSM" is refused)
+       Pick from the dropdown or type it - small letters and spaces are corrected (dsm ecp -> DSM, ECP).
+       SAP gets the entries A-Z, max. 30 characters. Required: an empty cell stops the row.
+       All allowed entries are in Tool_lines.xlsx - add, change or delete rows there at any time,
+       no script change needed (e.g. add PK and MP if these are lines).
+  2. SAVE AND CLOSE the Excel file.
+  3. Log on to SAP (P50, client 020) and leave SAP open.
+  4. Start the tool (desktop icon). Choose what should happen:
+       Check the Excel file only          - quick check, no SAP
+       Check Excel + search SAP ...       - read only: finds parts that already exist
+       Test run - fill SAP, don't save    - nothing is created
+       Create - I check each part ...     - RECOMMENDED: you confirm every part
+       Create - fully automatic           - for big lists you trust
+     To run only some parts: click them in the list (Ctrl+click for several) - "Only the rows
+     I selected" switches on by itself. "Select all" / "Unselect all" = every row again.
+  5. Click Start. Don't use SAP while the tool works.
+  6. When a part is ready, a window asks: "Save in SAP" / "Skip this part" / "Stop".
+  7. At the end the list shows the new SAP numbers.
+       green  = done (SAP number, NEW and UNV created)
+       red    = error - double-click the row to read why, fix the Excel, click Start again
+       orange = DUPLICATE - the part already exists in SAP (number in Message).
+                Only if it really is a different part: put Y in
+                "Create even if found in SAP" and click Start again.
+       yellow = test run or partly done - just click Start again
+
+GOOD TO KNOW
+  - Parts that are already done are never created twice.
+  - Every class is checked against Material_Code.xlsx before SAP is touched.
+    Wrong classes and duplicate part numbers are refused (red row + reason).
+  - Keep Material_Code.xlsx up to date - it is the list of allowed classes.
+  - Glossary_EN_DE.xlsx holds the German terms. Add your own terms there.
+    Every German text confirmed and saved in SAP is learned automatically.
+  - "Stop after this part" finishes the current part cleanly, then stops.
+  - If something looks wrong: tick "Detailed log", run again, then send the
+    log file (button "Open log file") to Gopal.
+
+SUPPLIER QUOTES -> EXCEL
+  1. Start the tool, tab A: drag one or more supplier PDFs (or a whole folder)
+     into the window - or click "Choose PDFs...".
+  2. Excel opens with all lines: part numbers, descriptions, quantities, prices,
+     MOQ, discount, net price in EUR, delivery time and validity.
+  3. Column 'Check': OK = fine, yellow = note, red = CHECK (numbers don't add up),
+     orange = the supplier already quotes an AT&S material number (exists in SAP).
+  4. Exchange rates (e.g. JPY) are in exchange_rates.txt - update them when needed.
+  Known layouts: SCHMID, Stepan, Hirata. Other suppliers: local AI (if set up) or 'UNKNOWN'.
+
+QUOTES -> SAP NUMBERS (complete way) - all in the window
+  1. Tab "A  Supplier quotes (PDF)": drag the supplier PDFs (or a folder) onto the blue box
+     - or click it to choose files. The quote lines appear in the list.
+  2. Tick the lines you want SAP numbers for (click the Take box, or select rows + Space,
+     or "Tick all" / "Untick all").
+     Orange = already in SAP (cannot be ticked), red = numbers don't add up - check the PDF.
+  3. Click "Create 'To fill' Excel". A file To_fill_<date>.xlsx is made next to the parts Excel.
+     Already filled in: description, German suggestion, unit (PC->PCS), part number, LIST price
+     in EUR, MOQ and lead time (if the quote has them), country, SAP supplier no. (if known).
+  4. Give the To-fill file to the people who know the missing data. They fill the YELLOW cells:
+     material group, class (dropdown), Use for (e.g. DSM; ECP or HIRATA MAG or N/A), MOQ, reorder point,
+     part category, SAP supplier no., lead time - and put Y in "German OK?" if the German text is right.
+     Several people can each fill a copy. Column "Still missing" shows what is left in a row.
+  5. Drop the filled file(s) back onto the blue box (or button "Import filled 'To fill' file").
+     Every row is checked first:
+       complete + correct -> goes into the parts Excel (Status "IN PARTS row N", green)
+       something missing  -> stays in the To-fill file (Status "MISSING: ...", yellow)
+       something wrong    -> stays in the To-fill file (Status "CHECK: ...", red)
+     Fix the open rows and drop the same file again - rows already imported are skipped.
+     A SAP supplier number typed once is used for all rows of that supplier and saved in
+     Suppliers.xlsx, so it is filled in automatically next time.
+  6. Tab B: "Check the Excel file" -> "Check Excel + search SAP" -> "Create".
+  MOQ in SAP: Defaults "moq_use" = PO_TEXT (line "MOQ: n PCS" in the PO text),
+  MIN_LOT_SIZE (MRP 1 "Minimum Lot Size") or NONE (default).
+
+SUPPLIER NUMBERS
+  - Supplier_Master_List.xlsx is the SAP supplier list. The tool fills the SAP supplier no.
+    when exactly one supplier fits, and checks every number against the list.
+  - In the To-fill file: type the number or pick it from the dropdown (sheet "Suppliers").
+  - Several suppliers with the same name (e.g. OMRON Austria / Japan): Remarks lists them - choose one.
+  - Replace Supplier_Master_List.xlsx with a newer export whenever needed (same columns).
+
+PURCHASE ORDER TEXT
+  - English text = part number + English description, German text = part number + German description.
+
+MATERIAL GROUP
+  - Only 3601 to 3608: 3601 Drive element, 3602 Machine element, 3603 Line element,
+    3604 Dense-element, 3605 Accessories, 3606 Electro-technology, 3607 Measur./control tech,
+    3608 Facility maintenance materials. Pick it from the dropdown (or type the number).
+  - The classification characteristic "Material Group*" is left empty (class status 3).
+
+AT&S SPARE PART LISTS (Excel, e.g. SPL-General-Hirata.xlsx)
+  - Drop the list on tab A, like a PDF. Parts that already have an SAP number are orange
+    and cannot be ticked. Tick the parts without SAP number -> "Create 'To fill' Excel".
+  - Generic names used several times (e.g. "Bearing") are made unique: "Bearing 6005ZZ".
+
+MASTER SPARE PART LIST (version 4.19+)
+  Every new SAP number can be added automatically to the master list
+  (Spare_Part_Master_List_HTB3.xlsx, sheet "Spare Parts List", columns A-X).
+  Switch it on in the Defaults sheet of your parts Excel:
+    master_list_file            full path of the master list   (Option 1: the tool writes the row itself)
+    master_list_entries_folder  full path of the entries folder (Option 2: Power Automate adds the row)
+    master_list_systems         P50  (C48 only for tests)
+  Option 1: close the master list in Excel while the tool creates parts - otherwise the row waits
+  and is added on the next run (Message column says so).
+  Option 2: see "Power Automate - master list flow.txt".
+  Columns can be renamed or added in the master list (sheet "Columns (tool)") - no new tool version.
+  The window title shows the version (e.g. "version 4.22").
+
+PURCHASE ORDER TEXT CHECK (version 4.20)
+  After each new part the tool opens it in MM03 (display only) and reads the PO text back.
+  Message column: "PO text EN in SAP: OK | PO text DE in SAP: OK".
+  If a text is missing: status PARTIAL (yellow) + "PO TEXT MISSING IN SAP - add it in MM02".
+  Then send the log and the sap_screen_*.txt files (next to the Excel file) for troubleshooting.
+
+NEW SUPPLIERS (version 4.21)
+  Any supplier quote PDF can be dropped - not only SCHMID, Stepan and Hirata.
+  Unknown layouts are read by the general reader; those lines say
+  "CHECK - new supplier layout": compare them once with the PDF before you tick them.
+  Same part quoted twice (e.g. for two lines) = one line with the quantities added.
+  If a PDF still gives 0 lines (e.g. a scanned paper copy), send it - it is then added.
+
+SAP SYSTEM: C48 OR P50 (version 4.22)
+  Tab B, step 2: choose "C48 - test" or "P50 - production". The tool uses ONLY that system - even if
+  both are open - and opens it from SAP Logon if it is not open yet. The window title shows the system.
+  Before anything touches SAP, a short plan is shown (system, Excel, rows, action). Creating in P50
+  needs an extra "Yes" (real SAP numbers).
+  Test Excel files can be locked to C48: Defaults "allowed_systems" = C48 (the tool then stops in P50).
+
+PRICE (version 4.22)
+  The moving price in the To-fill file is the NET price after the supplier's discount, in EUR.

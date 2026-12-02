@@ -1,0 +1,91 @@
+POWER AUTOMATE - MASTER SPARE PART LIST (OPTION 2)
+==================================================
+What it does: the SAP Spare Part Creator writes one small .json file per new SAP number into a
+SharePoint folder. This flow picks up each file and adds it as a row to the table 'tblSpareParts'
+in the master list. Works while other people have the master list open; no file conflicts.
+Only standard connectors are used (SharePoint, Excel Online (Business), Data Operations).
+
+Names below are for the TEST in C48. For real use replace TEST_entries / TEST_Master_List_Option2.xlsx
+by entries / Spare_Part_Master_List_HTB3.xlsx.
+
+BEFORE YOU START (in SharePoint, site SAP_Test, folder Spare Part Creation\04_Register)
+  - Upload TEST_Master_List_Option2.xlsx
+  - Create the folders  TEST_entries  and  TEST_entries_done
+
+1. Open https://make.powerautomate.com and sign in with your AT&S account.
+2. Create  ->  Automated cloud flow.
+   Name: "SAP spare parts - master list (TEST)"
+   Trigger: search "SharePoint" and choose  "When a file is created (properties only)".  Create.
+3. Trigger settings:
+     Site Address : https://ats.sharepoint.com/sites/SAP_Test
+     Library Name : Documents
+     Folder       : /Spare Part Creation/04_Register/TEST_entries   (folder icon -> click through)
+4. + New step -> "Condition"
+     left : File name with extension   (dynamic content from the trigger)
+     test : ends with
+     right: .json
+   (only real entry files - not the short-lived .tmp file)
+   All following steps go into the "If yes" branch.
+5. + Add an action -> SharePoint "Get file content"
+     Site Address   : https://ats.sharepoint.com/sites/SAP_Test
+     File Identifier: Identifier   (dynamic content from the trigger)
+6. + Add an action -> "Parse JSON" (Data Operation)
+     Content: Expression tab, paste:
+         json(base64ToString(body('Get_file_content')?['$content']))
+     Schema : open flow_schema.json (in the tool folder) with Notepad, copy everything, paste it.
+   If this step later fails with an error about '$content' / base64: change Content to
+         body('Get_file_content')
+7. + Add an action -> Excel Online (Business) "Add a row into a table"
+     Location        : SharePoint Site - SAP_Test
+     Document Library: Documents
+     File            : /Spare Part Creation/04_Register/TEST_Master_List_Option2.xlsx
+     Table           : tblSpareParts
+     DateTime Format : ISO 8601 (if the field is shown)
+   The columns appear. Fill them with dynamic content from "Parse JSON":
+     Item no.                        : leave EMPTY (the table formula numbers the rows)
+     Supplier product description    : supplier_desc
+     Supplier spare part number      : supplier_part_no
+     Spare part manufacturer         : manufacturer
+     Manufacturer spare part number  : manufacturer_part_no
+     Standard designation            : leave empty
+     Quantity                        : quantity
+     Unit                            : unit
+     MOQ                             : moq
+     Spare part price                : price
+     Currency                        : currency
+     Lead time                       : lead_time
+     Suggested minimum stock         : min_stock
+     Type (spare part/Consumable)    : type
+     Special storage conditions      : leave empty
+     AT&S SAP number                 : sap_no
+     SAP Master data created by      : created_by
+     Date                            : date
+     Spare part supplier             : supplier
+     Country of Origin               : country
+     Machine manufacturer            : machine_manufacturer
+     MNT Engineer                    : mnt_engineer
+     Comments                        : leave empty
+     Transfer SAP spare part list    : leave empty
+8. + Add an action -> SharePoint "Move file"
+     Current Site Address    : https://ats.sharepoint.com/sites/SAP_Test
+     File to Move            : Identifier (from the trigger)
+     Destination Site Address: https://ats.sharepoint.com/sites/SAP_Test
+     Destination Folder      : /Spare Part Creation/04_Register/TEST_entries_done
+     If another file is already there: Replace
+9. Save. Back to the flow overview -> Turn on (if it is off).
+
+TEST THE FLOW WITHOUT SAP
+  Copy sample_entry_for_flow_test.json (from the test pack) into the synced folder
+  ...\04_Register\TEST_entries.  Within 1-5 minutes:
+    - the flow run shows "Succeeded" in Power Automate (My flows -> the flow -> run history),
+    - TEST_Master_List_Option2.xlsx has a new row with SAP number 9999999,
+    - the json file has moved to TEST_entries_done.
+  Then delete the 9999999 row again.
+  Tip: an Excel table always has one row; the first flow row is added BELOW the empty first row.
+  Delete that empty row once (right-click -> Delete -> Table Rows).
+
+IF A RUN FAILS
+  Open the failed run: the red step shows the reason. Typical:
+    - Parse JSON: see step 6 (other Content expression).
+    - Add a row: file or table name wrong, or the table was renamed (must be tblSpareParts).
+  The json file stays in TEST_entries; after fixing, use "Resubmit" on the failed run.
