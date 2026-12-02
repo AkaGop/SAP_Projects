@@ -204,3 +204,37 @@ Permission keys (assigned to roles in Settings; role names decided later):
 | Deleting reference rows on import (decision 19) | parts keep values as text; preview before delete; versioned copy of each imported file |
 | German suggestion without the local AI | glossary + learned terms only; AI option stays open |
 | Export not matching what SAP / the Python tool needs | export = SP_input_template format (to confirm) so the existing tool can be the bridge |
+
+## 10. Quote reading and validation (industry-standard pipeline)
+
+Checked against the real sample `Stepan offer 16621-1.pdf` (on `main`). Today's Python reader works on
+flattened text with one regex per layout. The app uses a staged pipeline instead, the usual pattern in
+document-capture tools (extract -> classify -> parse -> normalise -> validate -> human review):
+
+| Stage | What it does | Stepan example |
+|---|---|---|
+| 1 Extract | pdf.js text **with positions** (page, x, y, font) -> words -> lines -> columns | header row `Item Art.No. Description Quantity EUR Amount` found with its column x-ranges |
+| 2 Classify | supplier fingerprint (name, VAT no., header row); unknown -> general reader | `Stepan GmbH` + `Art.No.` + VAT `ATU14736507` -> Stepan |
+| 3 Parse | **declarative template per supplier** (anchors, column ranges, line patterns, continuation rules) - new suppliers = new template, not new code | item 1, Art.No. 10018994, continuation lines, mfr part `KQG2L12-02S` |
+| 4 Normalise | numbers by locale (`1.155,48` -> 1155.48), units to SAP/ISO (`pcs.` -> PCE/PC), currency ISO 4217, dates ISO 8601, validity "30 Days" -> date | 10 PC x 96.29 EUR, valid until 2026-10-30 |
+| 5 Validate | schema check per field (types, required) + business rules, each with severity ERROR / CHECK / NOTE | see below |
+| 6 Review | lines shown with colour, reason and **where it came from** (page + highlighted area in the PDF); user corrects before "Create parts" | user sees "description German, 42 chars" and fixes it |
+
+**Business rules (document level)**: qty x unit price = line value (tolerance 0.01); sum of lines = net;
+net + VAT = offer amount; VAT rate plausible; validity date passed -> CHECK; currency known with an exchange
+rate; minimum order amount captured (Stepan: EUR 150) ; duplicate quote (same supplier + quote no.) -> warn.
+
+**Business rules (line level)**: description present; EN description <= 40 chars; language detected
+(German -> needs EN text); mfr part no. present; unit maps to an SAP unit; price > 0; part already quoted
+with an AT&S number or already in master list / parts -> IN_SAP / duplicate warning.
+
+**Also captured (today not read)**: payment terms (60 days net), Incoterms (DDP), minimum order amount,
+contact person, inquiry reference.
+
+**Python result for the sample (golden file for the TypeScript port)**: supplier Stepan GmbH, offer 16621-1,
+30.09.2026, valid until 30.10.2026, EUR, net 962.90, offer amount 1155.48, 1 line: item 1, supplier part
+10018994, mfr part KQG2L12-02S, "Edelstahl-Einschraubwinkel 360° schwenkbar", 10 PC x 96.29 = 962.90;
+notes: description German, 42 chars > 40; document: total OK, CHECK validity expired.
+
+**Tests**: every sample PDF gets a golden JSON (expected result). The test suite runs all samples on every
+change, so a fix for one supplier can never silently break another (regression corpus).
