@@ -7,7 +7,7 @@ Status: analysis only, no code yet. Reference project for principles: `abf-track
 | # | Topic | Decision |
 |---|---|---|
 | 1 | App type | Power Apps **code app**, React 18 + TypeScript, same principles as ABF Tracker |
-| 2 | Build | Both builds on the same source: `npm run dev:vite` and `npm run dev:webpack`; tests on Vitest |
+| 2 | Build | **webpack only** (same as ABF; ABF tried Vite and dropped it); tests on Vitest |
 | 3 | Python GUI | Completely replaced by the app. Users need no Python, no install, no .bat files |
 | 4 | SAP creation | Not possible from the browser (SAP GUI Scripting is Windows COM). For now **manual** in MM01; see open questions |
 | 5 | Quote PDF reading | Parsers (SCHMID, Stepan, Hirata, general reader, checks) ported to **TypeScript** (pdf.js). AT&S spare part lists (Excel) read with SheetJS. Manual upload in the app for now |
@@ -38,6 +38,12 @@ Status: analysis only, no code yet. Reference project for principles: `abf-track
 | 30 | Manual SAP help | Part page with copy buttons in SAP screen order + **Export for SAP** (Excel, SAP field order) |
 | 31 | SAP numbers back | Typed in by hand **or** imported from the filled export file |
 | 32 | Branch | Work on branch `power-app-migration` in SAP_Projects |
+| 33 | Plants | **HTB3 / plant 0230 only**: one SAP profile; a hidden plant field per part keeps a later second plant cheap |
+| 34 | Users / volume | ~10 users, rarely at the same time -> **SharePoint lists only** (no one-document JSON mode); simple version check on save |
+| 35 | Test data | Local seed JSON made from the **real** Excel files in the repo |
+| 36 | Quote samples | Sample PDFs go into the repo (first: `Stepan offer 16621-1.pdf`); each gets a golden result for regression tests |
+| 37 | Quote reading | Staged pipeline: extract with positions -> classify supplier -> template per supplier -> normalise -> validate (ERROR/CHECK/NOTE) -> review with PDF highlight (ARCHITECTURE.md section 10) |
+| 38 | German supplier texts | Supplier text kept as **German** description; app **suggests an English** one (glossary reversed), user confirms |
 
 ## SharePoint lists (draft)
 
@@ -71,6 +77,6 @@ Status: analysis only, no code yet. Reference project for principles: `abf-track
 5. **SharePoint site** for go-live.
 6. Does AT&S already have an on-premises data gateway / SAP connectors? SAP ECC or S/4HANA?
 7. German fallback instead of local AI (AI Builder / Azure OpenAI, premium) or glossary only.
-8. Real supplier data in local test JSON: allowed in repo, or trimmed / made-up data?
+8. **Export for SAP format:** SP_input_template format (works with today's tool as a bridge) or a new simpler format.
 9. Folder layout in repo: `react-app/` next to the Python tool, or Python moved to `legacy/`.
-10. Sample quote PDFs needed to test the TypeScript parser port against the Python results.
+10. More sample quote PDFs needed (SCHMID, Hirata, unknown supplier, AT&S spare part list Excel) to test the TypeScript parser port against the Python results.

@@ -10,7 +10,7 @@ Decisions: [APP_DECISIONS.md](APP_DECISIONS.md). Architecture and data model: [A
 
 ## Architecture (same principles as ABF Tracker)
 
-- `react-app/`: React 18 + TypeScript; `npm run dev:vite` and `npm run dev:webpack`; Vitest tests.
+- `react-app/`: React 18 + TypeScript; webpack build (as ABF); Vitest tests.
 - **Domain layer** (pure TypeScript, no React): types, validation, parsers, status rules, German suggestion. Fully unit-tested.
 - **Data layer**: one interface per entity (`list / get / save / delete`); adapters: `local` (now), `sharepoint` (later), `dataverse` (maybe).
 - **UI layer**: ABF look and menu, all texts in one text catalog (German later).
@@ -21,7 +21,7 @@ Decisions: [APP_DECISIONS.md](APP_DECISIONS.md). Architecture and data model: [A
 
 | Phase | Content | Done when |
 |---|---|---|
-| **0 Foundation** | **Spikes first** inside `pa app run`: pdf.js worker loads a PDF, exceljs writes a styled file, Vite build works (else webpack only). Then folder `react-app/`, both builds, ABF shell (menu, header, theme), text catalog, data interface + local adapter, seed JSON script, fake user + role switcher, audit log, test setup | App starts locally, empty pages reachable, tests green |
+| **0 Foundation** | **Spikes first** inside `pa app run`: pdf.js worker loads a PDF, exceljs writes a styled file, then folder `react-app/`, webpack build, ABF shell (menu, header, theme), text catalog, data interface + local adapter, seed JSON script, fake user + role switcher, audit log, test setup | App starts locally, empty pages reachable, tests green |
 | **1 Setup & configuration** | **SAP profiles** (the ~60 Defaults-sheet values per plant/system); CharMap; Settings registry (approval on/off, duplicate modes STOP/WARN/OFF, Use-for rules, PO text templates, KO/ZH languages, MOQ mode, master list columns, roles + rights matrix, field rights, SAP systems C48/P50, material groups, exchange rates, MOQ mode, export column mapping); Users & roles; reference data screens (classes, tool lines + groups, suppliers, supplier aliases, glossary) with search, edit, add, delete; **Import from Excel** with preview (new / changed / deleted) and **Export to Excel** (versioned copy kept, locally as download) | Admin can configure everything without code |
 | **2 Parts** | Parts table (filter, search, sort, status tabs, column choice); part form with live checks (port `validate_row`, class list, Use-for lines, supplier check, material group, 40 chars); German suggestion + confirm; bulk edit; Remarks; attachments; duplicate warning (orange); statuses + optional approval; Cancel with reason; lock after Created (admin correction logged) | Parts can be entered and moved to Ready for SAP with all checks |
 | **3 Quotes** | Upload PDFs / AT&S spare part Excel lists; TypeScript port of the parsers (SCHMID, Stepan, Hirata, general reader) + checks (prices, MOQ, AT&S number, merged duplicates); quote lines review; tick lines -> create parts prefilled (description, DE, unit, EUR price, MOQ, lead time, supplier no.). Golden tests: TypeScript output vs Python output on sample PDFs | Same lines as the Python tool on all sample PDFs |

@@ -198,7 +198,6 @@ Permission keys (assigned to roles in Settings; role names decided later):
 |---|---|
 | pdf.js gives text differently from pdfplumber, so the ported parsers behave differently | build a small pdfplumber-like word/line layer first; golden tests on sample PDFs vs Python output |
 | pdf.js worker / big bundle inside Power Apps hosting | spike in Phase 0: load a PDF inside `pa app run` before porting parsers |
-| ABF dropped Vite ("tried and dropped") | keep both builds only if Vite works in `pa app run` in the Phase 0 spike; otherwise webpack only |
 | SharePoint 5,000-item view limit (suppliers 3,400, master list growing) | indexed columns, paged reads, filter on server; designed now |
 | Two people editing the same part | `version` check on save; reload + redo message (as ABF) |
 | Deleting reference rows on import (decision 19) | parts keep values as text; preview before delete; versioned copy of each imported file |
